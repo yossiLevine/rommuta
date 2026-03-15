@@ -81,10 +81,10 @@
     nav a {
       display: flex; align-items: center; gap: 10px; padding: 12px 24px;
       color: #666; text-decoration: none; font-size: 0.9rem; font-weight: 500;
-      transition: all 0.15s; border-right: 3px solid transparent;
+      transition: all 0.15s; border-left: 3px solid transparent;
     }
     nav a:hover { color: var(--dark); background: var(--bg); }
-    nav a.active { color: var(--gold); background: #faf7f0; border-right-color: var(--gold); }
+    nav a.active { color: var(--gold); background: #faf7f0; border-left-color: var(--gold); }
     nav .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
 
     /* ── Content Area ── */
@@ -200,8 +200,45 @@
     .stat-val { font-size: 2rem; font-weight: 700; color: var(--gold); }
     .stat-lbl { font-size: 0.85rem; color: #888; margin-top: 4px; }
 
+    /* ── Mobile Nav ── */
+    .nav-hamburger {
+      display: none; background: none; border: none; cursor: pointer;
+      padding: 8px; color: #fff; font-size: 1.4rem; line-height: 1;
+    }
+    .nav-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 90;
+    }
+    .nav-overlay.open { display: block; }
+    /* ── Loading ── */
+    #loadingBar {
+      position: fixed; top: 60px; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      z-index: 200; transform: scaleX(0); transform-origin: right;
+      transition: transform 0.4s ease; display: none;
+    }
+    #loadingBar.active { display: block; transform: scaleX(1); }
+    /* ── Deploy info ── */
+    .deploy-steps { list-style: none; counter-reset: step; }
+    .deploy-steps li {
+      counter-increment: step; padding: 8px 0 8px 36px; position: relative;
+      font-size: 0.88rem; color: #555; line-height: 1.5; border-bottom: 1px dashed #eee;
+    }
+    .deploy-steps li:last-child { border-bottom: none; }
+    .deploy-steps li::before {
+      content: counter(step); position: absolute; right: 0; top: 8px;
+      width: 22px; height: 22px; background: var(--gold); color: #fff;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+    }
     @media (max-width: 768px) {
-      nav { display: none; }
+      .nav-hamburger { display: flex; align-items: center; justify-content: center; }
+      nav {
+        position: fixed; top: 60px; right: -240px; width: 220px; height: calc(100vh - 60px);
+        z-index: 100; transition: right 0.25s ease; box-shadow: -4px 0 16px rgba(0,0,0,0.15);
+        overflow-y: auto;
+      }
+      nav.open { right: 0; }
       .field-row { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
     }
@@ -223,15 +260,20 @@
 <!-- ══ APP ══ -->
 <div id="app">
   <header>
-    <div class="header-brand">🏡 ניהול רוממותא</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="nav-hamburger" id="navHamburger" aria-label="תפריט ניווט" aria-expanded="false">☰</button>
+      <div class="header-brand">🏡 ניהול רוממותא</div>
+    </div>
     <div class="header-actions">
       <a href="/" target="_blank" class="btn-preview">👁 צפה באתר</a>
       <button class="btn-logout" onclick="logout()">יציאה</button>
     </div>
   </header>
 
+  <div id="loadingBar"></div>
+  <div class="nav-overlay" id="navOverlay" onclick="closeMobileNav()"></div>
   <div class="layout">
-    <nav>
+    <nav id="sideNav">
       <a href="#" class="active" onclick="showPage('dashboard',this)">
         <span class="nav-icon">📊</span> לוח בקרה
       </a>
@@ -270,13 +312,23 @@
         </div>
         <div class="card">
           <div class="card-title">ℹ️ מדריך שימוש מהיר</div>
-          <p style="font-size:0.9rem;color:#666;line-height:1.7">
+          <p style="font-size:0.9rem;color:#666;line-height:1.7;margin-bottom:12px">
             <b>הגדרות כלליות</b> – שנה מספר טלפון, שעות צ'ק-אין/אאוט, ותיאורי הגיבור.<br>
             <b>גלריית תמונות</b> – העלה תמונות חדשות או ערוך כיתובים.<br>
             <b>המלצות</b> – עדכן, הוסף, או מחק ביקורות אורחים.<br>
-            <b>טקסטים</b> – ערוך את טקסטי ה"אודות" בעברית ואנגלית.<br><br>
-            לאחר כל שינוי לחץ <b>"שמור שינויים"</b> בתחתית הדף.
+            <b>טקסטים</b> – ערוך את טקסטי ה"אודות" בעברית ואנגלית.
           </p>
+        </div>
+        <div class="card">
+          <div class="card-title">🚀 איך מפרסמים שינויים?</div>
+          <ol class="deploy-steps">
+            <li>ערוך את התוכן הרצוי בלשונית המתאימה</li>
+            <li>לחץ <b>"שמור שינויים"</b> – קובץ JSON יורד אוטומטית</li>
+            <li>היכנס ל-<b>app.netlify.com</b> → הסייט שלך → <b>Deploys</b></li>
+            <li>פתח את ה-ZIP של האתר, החלף את הקובץ ב-<code>_data/</code></li>
+            <li>גרור את ה-ZIP המעודכן ל-Netlify Drop → <b>Published ✓</b></li>
+          </ol>
+          <p style="font-size:0.8rem;color:#aaa;margin-top:10px">💡 לתמונות חדשות: הוסף את קבצי התמונה לתיקיית <code>images/</code> בתוך ה-ZIP לפני ההעלאה</p>
         </div>
       </div>
 
@@ -397,6 +449,15 @@
 
 <script>
 /* ══════════════════════════════════════
+   UTILS
+══════════════════════════════════════ */
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ══════════════════════════════════════
    AUTH
 ══════════════════════════════════════ */
 const ADMIN_PASS = 'rommuta2025';   // ← ניתן לשנות
@@ -432,9 +493,11 @@ function showPage(id, link) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
   document.getElementById('page-' + id).classList.add('active');
-  link.classList.add('active');
+  if (link) link.classList.add('active');
   if (id === 'gallery') renderGallery();
   if (id === 'reviews') renderReviews();
+  if (id === 'dashboard') updateDashboard();
+  closeMobileNav();
 }
 
 /* ══════════════════════════════════════
@@ -443,6 +506,8 @@ function showPage(id, link) {
 let siteData = {}, galleryData = { images: [] }, reviewsData = { reviews: [] };
 
 async function loadAll() {
+  const bar = document.getElementById('loadingBar');
+  bar.classList.add('active');
   try {
     const [s, g, r] = await Promise.all([
       fetch('../_data/site.json?_=' + Date.now()).then(r => r.json()),
@@ -452,7 +517,9 @@ async function loadAll() {
     siteData = s; galleryData = g; reviewsData = r;
   } catch(e) {
     console.warn('Using defaults:', e);
+    showToast('לא ניתן לטעון נתונים – נעשה שימוש בברירות מחדל', 'error');
   }
+  bar.classList.remove('active');
   populateGeneral();
   populateAbout();
   updateDashboard();
@@ -510,14 +577,15 @@ function renderGallery() {
   (galleryData.images || []).forEach((img, i) => {
     const card = document.createElement('div');
     card.className = 'gallery-card';
+    const fallbackSvg = 'data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22180%22 height%3D%22130%22%3E%3Crect fill%3D%22%23eee%22 width%3D%22180%22 height%3D%22130%22%2F%3E%3Ctext x%3D%2250%25%22 y%3D%2250%25%22 dominant-baseline%3D%22middle%22 text-anchor%3D%22middle%22 fill%3D%22%23aaa%22%3E%F0%9F%96%BC%3C%2Ftext%3E%3C%2Fsvg%3E';
     card.innerHTML = `
-      <img src="../${img.src}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22130%22><rect fill=%22%23eee%22 width=%22180%22 height=%22130%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23aaa%22>תמונה</text></svg>'" />
+      <img src="../${esc(img.src)}" onerror="this.src='${fallbackSvg}'" alt="" />
       <button class="gallery-card-del" onclick="deleteImage(${i})" title="מחק">✕</button>
       <div class="gallery-card-body">
         <div class="gallery-lang">עברית</div>
-        <input value="${img.caption_he||''}" oninput="galleryData.images[${i}].caption_he=this.value" placeholder="כיתוב בעברית" />
+        <input value="${esc(img.caption_he)}" oninput="galleryData.images[${i}].caption_he=this.value" placeholder="כיתוב בעברית" />
         <div class="gallery-lang" style="margin-top:6px">English</div>
-        <input value="${img.caption_en||''}" oninput="galleryData.images[${i}].caption_en=this.value" placeholder="Caption in English" />
+        <input value="${esc(img.caption_en)}" oninput="galleryData.images[${i}].caption_en=this.value" placeholder="Caption in English" />
       </div>`;
     grid.appendChild(card);
   });
@@ -574,20 +642,23 @@ function renderReviews() {
       </div>
       <div class="field">
         <label>שם הממליץ</label>
-        <input value="${r.author||''}" oninput="reviewsData.reviews[${i}].author=this.value" placeholder="שם המשפחה" />
+        <input value="${esc(r.author)}" oninput="reviewsData.reviews[${i}].author=this.value" placeholder="שם המשפחה" />
       </div>
       <div class="field">
         <label>דירוג</label>
-        <div class="stars-row">${[1,2,3,4,5].map(s=>`<button class="star-btn" onclick="setStars(${i},${s})">${s<=(r.stars||5)?'⭐':'☆'}</button>`).join('')}</div>
+        <div class="stars-row">${[1,2,3,4,5].map(s=>`<button class="star-btn" onclick="setStars(${i},${s})" title="${s} כוכבים">${s<=(r.stars||5)?'⭐':'☆'}</button>`).join('')}</div>
       </div>
       <div class="field">
         <label>טקסט בעברית</label>
-        <textarea oninput="reviewsData.reviews[${i}].text_he=this.value">${r.text_he||''}</textarea>
+        <textarea id="txt-he-${i}" oninput="reviewsData.reviews[${i}].text_he=this.value"></textarea>
       </div>
       <div class="field">
         <label>Text in English</label>
-        <textarea oninput="reviewsData.reviews[${i}].text_en=this.value">${r.text_en||''}</textarea>
+        <textarea id="txt-en-${i}" oninput="reviewsData.reviews[${i}].text_en=this.value"></textarea>
       </div>`;
+    // Use textContent to safely set textarea values (avoids </textarea> injection)
+    div.querySelector(`#txt-he-${i}`).textContent = r.text_he || '';
+    div.querySelector(`#txt-en-${i}`).textContent = r.text_en || '';
     list.appendChild(div);
   });
 }
@@ -612,8 +683,16 @@ function saveReviews() {
    PERSIST (save to JSON via download)
 ══════════════════════════════════════ */
 function persistJSON(name, data, statusId) {
+  // Strip temporary upload fields from gallery before saving
+  let toSave = data;
+  if (name === 'gallery') {
+    toSave = {
+      ...data,
+      images: (data.images || []).map(({ _dataUrl, _newFile, ...img }) => img)
+    };
+  }
   // Download the JSON file for manual placement, and save to localStorage as cache
-  const json = JSON.stringify(data, null, 2);
+  const json = JSON.stringify(toSave, null, 2);
   localStorage.setItem('rommuta_' + name, json);
 
   // Trigger download of updated JSON file
@@ -648,6 +727,27 @@ function showToast(msg, type='success') {
   t.textContent = msg; t.className = 'show ' + type;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.className = '', 3500);
+}
+
+/* ══════════════════════════════════════
+   MOBILE NAV
+══════════════════════════════════════ */
+const hamburger = document.getElementById('navHamburger');
+const sideNav   = document.getElementById('sideNav');
+const navOverlayEl = document.getElementById('navOverlay');
+
+function closeMobileNav() {
+  sideNav.classList.remove('open');
+  navOverlayEl.classList.remove('open');
+  if (hamburger) hamburger.setAttribute('aria-expanded', 'false');
+}
+
+if (hamburger) {
+  hamburger.addEventListener('click', () => {
+    const isOpen = sideNav.classList.toggle('open');
+    navOverlayEl.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', String(isOpen));
+  });
 }
 
 // Load on entry if already logged in

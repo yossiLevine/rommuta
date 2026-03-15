@@ -1,4 +1,9 @@
 /* ===== DYNAMIC CONTENT FROM _data/*.json ===== */
+// Resolved after CMS finishes — typewriter waits for this
+let _cmsReady = false;
+let _cmsSubtitleHe = null;
+let _cmsSubtitleEn = null;
+
 (async function loadCmsContent() {
   try {
     const [site, gallery, reviews] = await Promise.all([
@@ -9,7 +14,6 @@
 
     // ── Site settings ──
     if (site) {
-      // Phone number
       if (site.phone_display) {
         document.querySelectorAll('[data-cms="phone"]').forEach(el => el.textContent = site.phone_display);
       }
@@ -18,39 +22,21 @@
           a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + site.phone_wa);
         });
         document.querySelectorAll('a[href^="tel:"]').forEach(a => {
-          if (site.phone_display) a.href = 'tel:+' + site.phone_wa;
+          a.href = 'tel:+' + site.phone_wa;
         });
-        // Update JS constant used in form
+        // Make CMS phone available globally for form submission
         window._CMS_PHONE = site.phone_wa;
       }
-      // Hero subtitle
-      if (site.hero_subtitle_he) {
-        document.querySelectorAll('.hero-subtitle .t-he.typewriter').forEach(el => {
-          el.setAttribute('data-text', site.hero_subtitle_he);
-        });
-      }
-      if (site.hero_subtitle_en) {
-        document.querySelectorAll('.hero-subtitle .t-en.typewriter').forEach(el => {
-          el.setAttribute('data-text', site.hero_subtitle_en);
-        });
-      }
+      // Store hero subtitles — typewriter will pick them up after CMS resolves
+      _cmsSubtitleHe = site.hero_subtitle_he || null;
+      _cmsSubtitleEn = site.hero_subtitle_en || null;
       // About paragraphs
-      if (site.about_p1_he) {
-        const el = document.querySelector('[data-cms="about_p1_he"]');
-        if (el) el.textContent = site.about_p1_he;
-      }
-      if (site.about_p1_en) {
-        const el = document.querySelector('[data-cms="about_p1_en"]');
-        if (el) el.textContent = site.about_p1_en;
-      }
-      if (site.about_p2_he) {
-        const el = document.querySelector('[data-cms="about_p2_he"]');
-        if (el) el.textContent = site.about_p2_he;
-      }
-      if (site.about_p2_en) {
-        const el = document.querySelector('[data-cms="about_p2_en"]');
-        if (el) el.textContent = site.about_p2_en;
-      }
+      ['about_p1_he','about_p1_en','about_p2_he','about_p2_en'].forEach(k => {
+        if (site[k]) {
+          const el = document.querySelector('[data-cms="' + k + '"]');
+          if (el) el.textContent = site[k];
+        }
+      });
       // Check-in/out times
       if (site.checkin_time) {
         document.querySelectorAll('[data-cms="checkin"]').forEach(el => el.textContent = site.checkin_time);
@@ -67,15 +53,36 @@
         gallerySection.innerHTML = '';
         gallery.images.forEach(img => {
           const item = document.createElement('div');
-          item.className = 'gallery-item';
-          item.innerHTML = `
-            <img src="${img.src}" alt="${img.caption_he || ''}" loading="lazy" />
-            <div class="gallery-caption">
-              <span class="t-he">${img.caption_he || ''}</span>
-              <span class="t-en">${img.caption_en || ''}</span>
-            </div>`;
+          item.className = 'gallery-item reveal';
+          const imgEl = document.createElement('img');
+          imgEl.src = img.src;
+          imgEl.alt = img.caption_he || '';
+          imgEl.loading = 'lazy';
+          // Bind error handler for CMS-loaded images
+          imgEl.addEventListener('error', function () {
+            this.style.display = 'none';
+            const galleryItem = this.closest('.gallery-item');
+            if (galleryItem) {
+              galleryItem.classList.add('no-img');
+              const cap = galleryItem.querySelector('.gallery-caption');
+              if (cap) cap.style.opacity = '1';
+            }
+          });
+          const cap = document.createElement('div');
+          cap.className = 'gallery-caption';
+          cap.innerHTML = `<span class="t-he"></span><span class="t-en"></span>`;
+          cap.querySelector('.t-he').textContent = img.caption_he || '';
+          cap.querySelector('.t-en').textContent = img.caption_en || '';
+          item.appendChild(imgEl);
+          item.appendChild(cap);
           gallerySection.appendChild(item);
         });
+        // Re-observe new gallery items for scroll reveal
+        gallerySection.querySelectorAll('.gallery-item').forEach(el => {
+          revealObserver.observe(el);
+        });
+        // Rebind lightbox to new gallery items
+        rebindLightbox();
       }
     }
 
@@ -85,17 +92,25 @@
       if (reviewsGrid) {
         reviewsGrid.innerHTML = '';
         reviews.reviews.forEach(r => {
-          const stars = '⭐'.repeat(r.stars || 5);
+          const stars = '★'.repeat(r.stars || 5);
+          const avatar = (r.author || '?').charAt(0);
           const card = document.createElement('div');
-          card.className = 'review-card';
+          card.className = 'review-card reveal';
           card.innerHTML = `
-            <div class="review-stars">${stars}</div>
-            <blockquote class="review-text">
-              <span class="t-he">"${r.text_he || ''}"</span>
-              <span class="t-en">"${r.text_en || ''}"</span>
-            </blockquote>
-            <cite class="review-author">${r.author || ''}</cite>`;
+            <div class="review-stars" aria-label="${r.stars || 5} כוכבים מתוך 5" role="img">${stars}</div>
+            <p class="review-text t-he"></p>
+            <p class="review-text t-en"></p>
+            <div class="review-author">
+              <div class="review-avatar">${avatar}</div>
+              <div class="review-meta"><strong>${r.author || ''}</strong></div>
+            </div>`;
+          card.querySelector('.review-text.t-he').textContent = '"' + (r.text_he || '') + '"';
+          card.querySelector('.review-text.t-en').textContent = '"' + (r.text_en || '') + '"';
           reviewsGrid.appendChild(card);
+        });
+        // Re-observe new review cards for scroll reveal & tilt
+        reviewsGrid.querySelectorAll('.review-card').forEach(el => {
+          revealObserver.observe(el);
         });
       }
     }
@@ -103,6 +118,10 @@
   } catch(e) {
     console.log('CMS content not loaded, using defaults:', e.message);
   }
+
+  _cmsReady = true;
+  // Start typewriter now that CMS subtitles are available
+  startTypewriterAfterCms();
 })();
 
 /* ===== IMAGE FALLBACK HANDLER ===== */
@@ -211,6 +230,8 @@ revealEls.forEach(el => revealObserver.observe(el));
 
 /* ===== CONTACT FORM ===== */
 const PHONE = '972532447304';
+// Use CMS phone if available (set by loadCmsContent when site.json is loaded)
+function getPhone() { return window._CMS_PHONE || PHONE; }
 let isSubmitting = false; // M8 – prevent double submit
 
 // M3 – Set minimum date to today on both date fields
@@ -305,7 +326,7 @@ if (form) {
     const text = buildWhatsAppText(form);
 
     setTimeout(() => {
-      window.open(`https://wa.me/${PHONE}?text=${text}`, '_blank');
+      window.open(`https://wa.me/${getPhone()}?text=${text}`, '_blank');
       setTimeout(() => {
         // C2 – Language-aware button label reset
         const stillEn = document.body.classList.contains('lang-en');
@@ -447,9 +468,10 @@ if (statNums.length > 0) {
   const lbNext   = document.getElementById('lightboxNext');
   if (!lightbox) return;
 
-  const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+  // galleryItems is mutable — rebindLightbox() refreshes it after CMS loads
+  let galleryItems = [];
+  let currentIdx = 0;
 
-  // C1 – Language-aware caption (reads only the active language span)
   function getCaption(item) {
     const isEn = document.body.classList.contains('lang-en');
     const cap  = item.querySelector('.gallery-caption');
@@ -458,14 +480,12 @@ if (statNums.length > 0) {
     return span ? span.textContent.trim() : cap.textContent.trim();
   }
 
-  let currentIdx = 0;
-
   function openLightbox(idx) {
     currentIdx = Math.max(0, Math.min(idx, galleryItems.length - 1));
     showImage(currentIdx);
     lightbox.classList.add('open');
     document.body.style.overflow = 'hidden';
-    lbClose.focus(); // M7 – move focus into lightbox
+    lbClose.focus();
   }
 
   function closeLightbox() {
@@ -494,9 +514,20 @@ if (statNums.length > 0) {
     if (currentIdx < galleryItems.length - 1) { currentIdx++; showImage(currentIdx); }
   }
 
-  galleryItems.forEach((item, idx) => {
-    item.addEventListener('click', () => openLightbox(idx));
-  });
+  // Exposed globally so CMS loader can call after replacing gallery HTML
+  window.rebindLightbox = function () {
+    galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+    galleryItems.forEach((item, idx) => {
+      // Remove old listener by cloning the node (simple approach)
+      const clone = item.cloneNode(true);
+      item.parentNode.replaceChild(clone, item);
+      galleryItems[idx] = clone;
+      clone.addEventListener('click', () => openLightbox(idx));
+    });
+  };
+
+  // Initial bind (static HTML gallery)
+  window.rebindLightbox();
 
   lbClose.addEventListener('click', closeLightbox);
   lbPrev.addEventListener('click', (e) => { e.stopPropagation(); prevImage(); });
@@ -506,7 +537,6 @@ if (statNums.length > 0) {
     if (e.target === lightbox) closeLightbox();
   });
 
-  // Keyboard navigation + focus trap
   document.addEventListener('keydown', (e) => {
     if (!lightbox.classList.contains('open')) return;
     if (e.key === 'Escape') { closeLightbox(); return; }
@@ -514,11 +544,8 @@ if (statNums.length > 0) {
     if (e.key === 'ArrowLeft')  { isRTL ? nextImage() : prevImage(); }
     if (e.key === 'ArrowRight') { isRTL ? prevImage() : nextImage(); }
 
-    // Focus trap: cycle Tab/Shift+Tab within lightbox buttons
     if (e.key === 'Tab') {
-      const focusable = Array.from(
-        lightbox.querySelectorAll('button:not([disabled])')
-      );
+      const focusable = Array.from(lightbox.querySelectorAll('button:not([disabled])'));
       if (!focusable.length) return;
       const first = focusable[0];
       const last  = focusable[focusable.length - 1];
@@ -530,7 +557,6 @@ if (statNums.length > 0) {
     }
   });
 
-  // Touch swipe
   let touchStartX = 0;
   lightbox.addEventListener('touchstart', e => {
     touchStartX = e.touches[0].clientX;
@@ -621,38 +647,40 @@ shabbatCards.forEach(el => shabbatObserver.observe(el));
 })();
 
 /* ===== TYPEWRITER EFFECT ===== */
-(function () {
-  function typewrite(el) {
-    const text = el.getAttribute('data-text') || '';
-    el.textContent = '';
-    let i = 0;
-    const speed = 38; // ms per character
-    function tick() {
-      if (i < text.length) {
-        el.textContent += text[i];
-        i++;
-        setTimeout(tick, speed);
-      } else {
-        el.classList.add('done'); // removes cursor
-      }
-    }
-    tick();
-  }
-
-  // Type only the visible span (based on current lang)
-  function startTypewriter() {
-    const isEn = document.body.classList.contains('lang-en');
-    const selector = isEn ? '.hero-subtitle .t-en.typewriter' : '.hero-subtitle .t-he.typewriter';
-    const el = document.querySelector(selector);
-    if (el) {
-      // Small delay so hero fade-in starts first
-      setTimeout(() => typewrite(el), 600);
+function typewrite(el) {
+  const text = el.getAttribute('data-text') || '';
+  el.textContent = '';
+  el.classList.remove('done');
+  let i = 0;
+  const speed = 38;
+  function tick() {
+    if (i < text.length) {
+      el.textContent += text[i];
+      i++;
+      setTimeout(tick, speed);
+    } else {
+      el.classList.add('done');
     }
   }
+  tick();
+}
 
-  // Run once on load (lang already applied by setLang called above)
-  startTypewriter();
-})();
+function startTypewriterAfterCms() {
+  const isEn = document.body.classList.contains('lang-en');
+  const selector = isEn ? '.hero-subtitle .t-en.typewriter' : '.hero-subtitle .t-he.typewriter';
+  const el = document.querySelector(selector);
+  if (!el) return;
+  // Apply CMS subtitle if available
+  if (isEn && _cmsSubtitleEn) el.setAttribute('data-text', _cmsSubtitleEn);
+  else if (!isEn && _cmsSubtitleHe) el.setAttribute('data-text', _cmsSubtitleHe);
+  setTimeout(() => typewrite(el), 600);
+}
+
+// Typewriter starts after CMS loads (called at end of loadCmsContent)
+// Fallback: if CMS takes too long, start typewriter after 1.5s anyway
+setTimeout(() => {
+  if (!_cmsReady) startTypewriterAfterCms();
+}, 1500);
 
 /* ===== CARD 3D TILT EFFECT ===== */
 (function () {
