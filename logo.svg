@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#e6c040"/>
+      <stop offset="50%"  stop-color="#c9992a"/>
+      <stop offset="100%" stop-color="#f0d070"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark background -->
+  <rect width="500" height="500" fill="#12090300" rx="0"/>
+
+  <!-- ===== MOUNTAINS ===== -->
+  <g fill="url(#goldGrad)" filter="url(#glow)">
+    <!-- Main central peak -->
+    <polygon points="250,60 330,190 170,190" />
+    <!-- Left peak -->
+    <polygon points="175,105 230,190 120,190" />
+    <!-- Right peak -->
+    <polygon points="325,105 380,190 270,190" />
+    <!-- Snow caps -->
+    <polygon points="250,60 264,88 236,88" fill="#f5e8a0" opacity="0.7"/>
+    <polygon points="175,105 184,125 166,125" fill="#f5e8a0" opacity="0.5"/>
+    <polygon points="325,105 334,125 316,125" fill="#f5e8a0" opacity="0.5"/>
+    <!-- Small tree on main peak -->
+    <polygon points="250,88 256,105 244,105" fill="#c9992a"/>
+    <polygon points="250,95 258,115 242,115" fill="#c9992a"/>
+  </g>
+
+  <!-- ===== DIVIDER LINE ===== -->
+  <line x1="100" y1="195" x2="400" y2="195" stroke="url(#goldGrad)" stroke-width="1.5"/>
+
+  <!-- ===== ORNAMENT ===== -->
+  <g transform="translate(250,195)" fill="none" stroke="url(#goldGrad)" stroke-width="1.5">
+    <circle cx="-18" cy="0" r="7"/>
+    <circle cx="0"   cy="0" r="9"/>
+    <circle cx="18"  cy="0" r="7"/>
+    <!-- Swirl left -->
+    <path d="-28,-5 Q-40,-14 -34,-22 Q-28,-30 -18,-24" stroke="url(#goldGrad)" fill="none"/>
+    <!-- Swirl right -->
+    <path d="28,-5 Q40,-14 34,-22 Q28,-30 18,-24"  stroke="url(#goldGrad)" fill="none"/>
+    <!-- Diamond center -->
+    <polygon points="0,-5 4,0 0,5 -4,0" fill="url(#goldGrad)" stroke="none"/>
+  </g>
+
+  <!-- Decorative flourish -->
+  <g fill="none" stroke="url(#goldGrad)" stroke-width="1.3">
+    <path d="M 200,195 Q 185,188 178,178 Q 172,168 180,162 Q 188,156 196,165"/>
+    <path d="M 300,195 Q 315,188 322,178 Q 328,168 320,162 Q 312,156 304,165"/>
+    <path d="M 220,195 Q 210,186 212,176"/>
+    <path d="M 280,195 Q 290,186 288,176"/>
+  </g>
+
+  <!-- ===== HEBREW TEXT רוממותא ===== -->
+  <text
+    x="250" y="308"
+    font-family="'Frank Ruhl Libre', 'David Libre', serif"
+    font-size="98"
+    font-weight="900"
+    text-anchor="middle"
+    fill="url(#goldGrad)"
+    filter="url(#glow)"
+    direction="rtl"
+  >רוממותא</text>
+
+  <!-- ===== BOTTOM DIVIDER ===== -->
+  <line x1="100" y1="332" x2="400" y2="332" stroke="url(#goldGrad)" stroke-width="1.2"/>
+
+  <!-- ===== WHEAT / VINEYARD ROWS ===== -->
+  <g stroke="url(#goldGrad)" stroke-width="1.4" fill="none">
+    <!-- Rolling hills / field lines -->
+    <path d="M 110,355 Q 160,345 210,355 Q 260,365 310,355 Q 360,345 400,355"/>
+    <path d="M 100,348 Q 150,338 200,348 Q 250,358 300,348 Q 350,338 395,348"/>
+    <!-- Vertical wheat stalks -->
+    <line x1="152" y1="355" x2="152" y2="340"/>
+    <line x1="175" y1="352" x2="175" y2="337"/>
+    <line x1="198" y1="356" x2="198" y2="341"/>
+    <line x1="221" y1="352" x2="221" y2="337"/>
+    <line x1="244" y1="355" x2="244" y2="340"/>
+    <line x1="267" y1="352" x2="267" y2="337"/>
+    <line x1="290" y1="355" x2="290" y2="340"/>
+    <line x1="313" y1="352" x2="313" y2="337"/>
+    <line x1="336" y1="355" x2="336" y2="340"/>
+    <!-- Wheat heads -->
+    <ellipse cx="152" cy="337" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="175" cy="334" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="198" cy="338" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="221" cy="334" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="244" cy="337" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="267" cy="334" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="290" cy="337" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="313" cy="334" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+    <ellipse cx="336" cy="337" rx="3.5" ry="5" fill="url(#goldGrad)" stroke="none"/>
+  </g>
+
+  <!-- ===== GRAPE CLUSTER ===== -->
+  <g fill="url(#goldGrad)" filter="url(#glow)">
+    <!-- Stem -->
+    <line x1="250" y1="368" x2="250" y2="378" stroke="url(#goldGrad)" stroke-width="2" fill="none"/>
+    <!-- Leaf curl -->
+    <path d="M 250,372 Q 260,366 264,373" stroke="url(#goldGrad)" stroke-width="1.3" fill="none"/>
+    <!-- Top row -->
+    <circle cx="241" cy="386" r="7"/>
+    <circle cx="255" cy="383" r="7"/>
+    <circle cx="269" cy="386" r="7"/>
+    <!-- Middle row -->
+    <circle cx="234" cy="399" r="7"/>
+    <circle cx="248" cy="396" r="7"/>
+    <circle cx="262" cy="399" r="7"/>
+    <circle cx="276" cy="402" r="7"/>
+    <!-- Bottom row -->
+    <circle cx="241" cy="413" r="7"/>
+    <circle cx="255" cy="410" r="7"/>
+    <circle cx="269" cy="413" r="7"/>
+    <!-- Tip -->
+    <circle cx="255" cy="425" r="6"/>
+  </g>
+</svg>

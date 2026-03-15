@@ -1,0 +1,22 @@
+{
+  "reviews": [
+    {
+      "text_he": "חוויה מדהימה! המקום ענק, נקי ומאובזר בכל מה שצריך. האירוח היה ברמה הכי גבוהה. בהחלט נחזור!",
+      "text_en": "Amazing experience! The place is huge, clean and equipped with everything you need. Hospitality was top notch. We'll definitely come back!",
+      "author": "משפחת כהן",
+      "stars": 5
+    },
+    {
+      "text_he": "בילינו שבת מדהימה עם כל המשפחה. המקום מרווח, הציוד מושלם והנוף עוצר נשימה. ממליצים בחום!",
+      "text_en": "We spent an amazing Shabbat with the whole family. The place is spacious, equipment is perfect and the view is breathtaking. Highly recommended!",
+      "author": "משפחת לוי",
+      "stars": 5
+    },
+    {
+      "text_he": "צימר ברמה אחרת לגמרי. ג'קוזי, BBQ, ונוף הרים – מה עוד אפשר לבקש? שירות מעולה ומענה מהיר.",
+      "text_en": "A vacation rental on a completely different level. Jacuzzi, BBQ, and mountain view – what more could you ask for? Excellent service and quick response.",
+      "author": "משפחת גולדברג",
+      "stars": 5
+    }
+  ]
+}

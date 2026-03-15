@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ניהול אתר | רוממותא</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #b8964a;
+      --gold-light: #d4af70;
+      --dark: #1a1a1a;
+      --bg: #f5f3ef;
+      --white: #fff;
+      --border: #ddd;
+      --danger: #e74c3c;
+      --success: #27ae60;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--dark); min-height: 100vh; }
+
+    /* ── Login ── */
+    #loginScreen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; background: var(--dark);
+    }
+    .login-box {
+      background: var(--white); border-radius: 16px; padding: 48px 40px;
+      width: 360px; text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+    }
+    .login-logo { font-size: 2rem; color: var(--gold); font-weight: 700; margin-bottom: 8px; }
+    .login-sub { color: #888; font-size: 0.9rem; margin-bottom: 32px; }
+    .login-box input {
+      width: 100%; padding: 12px 16px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 1rem; font-family: inherit;
+      margin-bottom: 12px; outline: none; transition: border-color 0.2s;
+    }
+    .login-box input:focus { border-color: var(--gold); }
+    .login-box button {
+      width: 100%; padding: 13px; background: var(--gold); color: #fff;
+      border: none; border-radius: 8px; font-size: 1rem; font-family: inherit;
+      font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .login-box button:hover { background: var(--gold-light); }
+    #loginError { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
+
+    /* ── App Shell ── */
+    #app { display: none; }
+
+    header {
+      background: var(--dark); color: #fff; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .header-brand { font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+    .header-actions { display: flex; gap: 12px; align-items: center; }
+    .btn-preview {
+      padding: 7px 16px; background: transparent; color: #fff;
+      border: 1.5px solid #555; border-radius: 6px; font-size: 0.85rem;
+      cursor: pointer; font-family: inherit; text-decoration: none;
+      transition: border-color 0.2s;
+    }
+    .btn-preview:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-logout {
+      padding: 7px 16px; background: transparent; color: #aaa;
+      border: none; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-logout:hover { color: #fff; }
+
+    .layout { display: flex; min-height: calc(100vh - 60px); }
+
+    /* ── Sidebar ── */
+    nav {
+      width: 220px; background: var(--white); border-left: 1px solid var(--border);
+      padding: 24px 0; flex-shrink: 0;
+    }
+    nav a {
+      display: flex; align-items: center; gap: 10px; padding: 12px 24px;
+      color: #666; text-decoration: none; font-size: 0.9rem; font-weight: 500;
+      transition: all 0.15s; border-right: 3px solid transparent;
+    }
+    nav a:hover { color: var(--dark); background: var(--bg); }
+    nav a.active { color: var(--gold); background: #faf7f0; border-right-color: var(--gold); }
+    nav .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+
+    /* ── Content Area ── */
+    main { flex: 1; padding: 32px; overflow-y: auto; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 24px; color: var(--dark); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--white); border-radius: 12px; padding: 24px;
+      margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--dark); }
+
+    /* ── Form Controls ── */
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; color: #555; margin-bottom: 6px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; font-family: inherit;
+      outline: none; transition: border-color 0.2s; background: var(--white); color: var(--dark);
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--gold); }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 10px 22px; border-radius: 8px; font-size: 0.9rem;
+      font-family: inherit; font-weight: 600; cursor: pointer; border: none;
+      transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--gold); color: #fff; }
+    .btn-primary:hover { background: var(--gold-light); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { opacity: 0.85; }
+    .btn-secondary { background: var(--bg); color: var(--dark); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--gold); }
+
+    /* ── Save Bar ── */
+    .save-bar {
+      position: sticky; bottom: 0; background: var(--white);
+      border-top: 1px solid var(--border); padding: 14px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+    .save-status { font-size: 0.9rem; color: #888; }
+    .save-status.saved { color: var(--success); }
+    .save-status.saving { color: var(--gold); }
+
+    /* ── Gallery Grid ── */
+    .gallery-admin {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;
+    }
+    .gallery-card {
+      background: var(--bg); border-radius: 10px; overflow: hidden;
+      border: 1.5px solid var(--border); position: relative;
+    }
+    .gallery-card img { width: 100%; height: 130px; object-fit: cover; display: block; }
+    .gallery-card-body { padding: 10px; }
+    .gallery-card-body input {
+      width: 100%; padding: 6px 10px; font-size: 0.82rem;
+      border: 1px solid var(--border); border-radius: 6px; font-family: inherit;
+      outline: none; background: var(--white);
+    }
+    .gallery-card-body input:focus { border-color: var(--gold); }
+    .gallery-card-del {
+      position: absolute; top: 6px; right: 6px;
+      background: rgba(0,0,0,0.55); color: #fff; border: none;
+      border-radius: 50%; width: 26px; height: 26px; font-size: 0.85rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .gallery-card-del:hover { background: var(--danger); }
+    .gallery-lang { font-size: 0.72rem; color: #aaa; margin-bottom: 3px; }
+
+    /* ── Upload Zone ── */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 32px;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+      color: #aaa; background: var(--bg);
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--gold); color: var(--gold); background: #faf7f0; }
+    .upload-zone input { display: none; }
+    .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+    .upload-text { font-size: 0.9rem; }
+
+    /* ── Reviews ── */
+    .review-admin { border: 1.5px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+    .review-admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .review-num { font-weight: 700; font-size: 0.9rem; color: var(--gold); }
+    .stars-row { display: flex; gap: 4px; margin-bottom: 10px; }
+    .star-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; transition: transform 0.1s; }
+    .star-btn:hover { transform: scale(1.2); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 80px; right: 24px;
+      padding: 12px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 9999;
+      transform: translateY(20px); opacity: 0; transition: all 0.3s; pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { background: var(--success); color: #fff; }
+    #toast.error   { background: var(--danger);  color: #fff; }
+
+    /* ── Dashboard Stats ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); text-align: center; }
+    .stat-val { font-size: 2rem; font-weight: 700; color: var(--gold); }
+    .stat-lbl { font-size: 0.85rem; color: #888; margin-top: 4px; }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      .field-row { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">רוממותא</div>
+    <div class="login-sub">ממשק ניהול אתר</div>
+    <input type="password" id="pwInput" placeholder="סיסמת כניסה" autocomplete="current-password" />
+    <button onclick="doLogin()">כניסה לניהול</button>
+    <div id="loginError">סיסמה שגויה. נסה שוב.</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <header>
+    <div class="header-brand">🏡 ניהול רוממותא</div>
+    <div class="header-actions">
+      <a href="/" target="_blank" class="btn-preview">👁 צפה באתר</a>
+      <button class="btn-logout" onclick="logout()">יציאה</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav>
+      <a href="#" class="active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">📊</span> לוח בקרה
+      </a>
+      <a href="#" onclick="showPage('general',this)">
+        <span class="nav-icon">⚙️</span> הגדרות כלליות
+      </a>
+      <a href="#" onclick="showPage('gallery',this)">
+        <span class="nav-icon">🖼️</span> גלריית תמונות
+      </a>
+      <a href="#" onclick="showPage('reviews',this)">
+        <span class="nav-icon">⭐</span> המלצות
+      </a>
+      <a href="#" onclick="showPage('about',this)">
+        <span class="nav-icon">📝</span> טקסטים
+      </a>
+    </nav>
+
+    <main id="mainContent">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-title">לוח בקרה</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-gallery">-</div>
+            <div class="stat-lbl">תמונות בגלריה</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-reviews">-</div>
+            <div class="stat-lbl">המלצות</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-phone">-</div>
+            <div class="stat-lbl">מספר טלפון</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">ℹ️ מדריך שימוש מהיר</div>
+          <p style="font-size:0.9rem;color:#666;line-height:1.7">
+            <b>הגדרות כלליות</b> – שנה מספר טלפון, שעות צ'ק-אין/אאוט, ותיאורי הגיבור.<br>
+            <b>גלריית תמונות</b> – העלה תמונות חדשות או ערוך כיתובים.<br>
+            <b>המלצות</b> – עדכן, הוסף, או מחק ביקורות אורחים.<br>
+            <b>טקסטים</b> – ערוך את טקסטי ה"אודות" בעברית ואנגלית.<br><br>
+            לאחר כל שינוי לחץ <b>"שמור שינויים"</b> בתחתית הדף.
+          </p>
+        </div>
+      </div>
+
+      <!-- GENERAL -->
+      <div class="page" id="page-general">
+        <div class="page-title">⚙️ הגדרות כלליות</div>
+        <div class="card">
+          <div class="card-title">פרטי קשר</div>
+          <div class="field-row">
+            <div class="field">
+              <label>מספר טלפון (לתצוגה)</label>
+              <input type="tel" id="f-phone_display" placeholder="053-244-7304" />
+            </div>
+            <div class="field">
+              <label>מספר WhatsApp (קידומת 972)</label>
+              <input type="text" id="f-phone_wa" placeholder="972532447304" />
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">שעות הגעה ועזיבה</div>
+          <div class="field-row">
+            <div class="field">
+              <label>שעת צ'ק-אין</label>
+              <input type="time" id="f-checkin_time" />
+            </div>
+            <div class="field">
+              <label>שעת צ'ק-אאוט</label>
+              <input type="time" id="f-checkout_time" />
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">כותרת משנה – Hero (מעל האתר)</div>
+          <div class="field">
+            <label>עברית</label>
+            <input type="text" id="f-hero_subtitle_he" />
+          </div>
+          <div class="field">
+            <label>אנגלית</label>
+            <input type="text" id="f-hero_subtitle_en" />
+          </div>
+        </div>
+        <div class="save-bar">
+          <span class="save-status" id="save-status-general">לא נשמר</span>
+          <button class="btn btn-primary" onclick="saveGeneral()">💾 שמור שינויים</button>
+        </div>
+      </div>
+
+      <!-- GALLERY -->
+      <div class="page" id="page-gallery">
+        <div class="page-title">🖼️ גלריית תמונות</div>
+        <div class="card">
+          <div class="card-title">תמונות קיימות</div>
+          <div class="gallery-admin" id="galleryGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">העלאת תמונות חדשות</div>
+          <label class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept="image/*" multiple onchange="handleUpload(this.files)" />
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">גרור תמונות לכאן או לחץ לבחירה<br><small>JPG, PNG, WEBP – עד 5MB לתמונה</small></div>
+          </label>
+        </div>
+        <div class="save-bar">
+          <span class="save-status" id="save-status-gallery">לא נשמר</span>
+          <button class="btn btn-primary" onclick="saveGallery()">💾 שמור שינויים</button>
+        </div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="page" id="page-reviews">
+        <div class="page-title">⭐ המלצות</div>
+        <div id="reviewsList"></div>
+        <button class="btn btn-secondary" onclick="addReview()" style="margin-bottom:20px">➕ הוסף המלצה</button>
+        <div class="save-bar">
+          <span class="save-status" id="save-status-reviews">לא נשמר</span>
+          <button class="btn btn-primary" onclick="saveReviews()">💾 שמור שינויים</button>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="page" id="page-about">
+        <div class="page-title">📝 טקסטי "אודות"</div>
+        <div class="card">
+          <div class="card-title">פסקה ראשונה</div>
+          <div class="field">
+            <label>עברית</label>
+            <textarea id="f-about_p1_he" rows="4"></textarea>
+          </div>
+          <div class="field">
+            <label>אנגלית</label>
+            <textarea id="f-about_p1_en" rows="4"></textarea>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">פסקה שנייה</div>
+          <div class="field">
+            <label>עברית</label>
+            <textarea id="f-about_p2_he" rows="4"></textarea>
+          </div>
+          <div class="field">
+            <label>אנגלית</label>
+            <textarea id="f-about_p2_en" rows="4"></textarea>
+          </div>
+        </div>
+        <div class="save-bar">
+          <span class="save-status" id="save-status-about">לא נשמר</span>
+          <button class="btn btn-primary" onclick="saveAbout()">💾 שמור שינויים</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════
+   AUTH
+══════════════════════════════════════ */
+const ADMIN_PASS = 'rommuta2025';   // ← ניתן לשנות
+
+function doLogin() {
+  const pw = document.getElementById('pwInput').value;
+  if (pw === ADMIN_PASS) {
+    sessionStorage.setItem('rommuta-admin', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadAll();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+document.getElementById('pwInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+function logout() {
+  sessionStorage.removeItem('rommuta-admin');
+  location.reload();
+}
+// Auto-login if already authenticated this session
+if (sessionStorage.getItem('rommuta-admin')) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+}
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+function showPage(id, link) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  link.classList.add('active');
+  if (id === 'gallery') renderGallery();
+  if (id === 'reviews') renderReviews();
+}
+
+/* ══════════════════════════════════════
+   DATA LOADING
+══════════════════════════════════════ */
+let siteData = {}, galleryData = { images: [] }, reviewsData = { reviews: [] };
+
+async function loadAll() {
+  try {
+    const [s, g, r] = await Promise.all([
+      fetch('../_data/site.json?_=' + Date.now()).then(r => r.json()),
+      fetch('../_data/gallery.json?_=' + Date.now()).then(r => r.json()),
+      fetch('../_data/reviews.json?_=' + Date.now()).then(r => r.json()),
+    ]);
+    siteData = s; galleryData = g; reviewsData = r;
+  } catch(e) {
+    console.warn('Using defaults:', e);
+  }
+  populateGeneral();
+  populateAbout();
+  updateDashboard();
+}
+
+function updateDashboard() {
+  document.getElementById('stat-gallery').textContent  = galleryData.images?.length || 0;
+  document.getElementById('stat-reviews').textContent  = reviewsData.reviews?.length || 0;
+  document.getElementById('stat-phone').textContent    = siteData.phone_display || '-';
+}
+
+/* ══════════════════════════════════════
+   GENERAL
+══════════════════════════════════════ */
+function populateGeneral() {
+  ['phone_display','phone_wa','checkin_time','checkout_time',
+   'hero_subtitle_he','hero_subtitle_en'].forEach(k => {
+    const el = document.getElementById('f-' + k);
+    if (el) el.value = siteData[k] || '';
+  });
+}
+function saveGeneral() {
+  ['phone_display','phone_wa','checkin_time','checkout_time',
+   'hero_subtitle_he','hero_subtitle_en'].forEach(k => {
+    const el = document.getElementById('f-' + k);
+    if (el) siteData[k] = el.value;
+  });
+  persistJSON('site', siteData, 'save-status-general');
+  updateDashboard();
+}
+
+/* ══════════════════════════════════════
+   ABOUT
+══════════════════════════════════════ */
+function populateAbout() {
+  ['about_p1_he','about_p1_en','about_p2_he','about_p2_en'].forEach(k => {
+    const el = document.getElementById('f-' + k);
+    if (el) el.value = siteData[k] || '';
+  });
+}
+function saveAbout() {
+  ['about_p1_he','about_p1_en','about_p2_he','about_p2_en'].forEach(k => {
+    const el = document.getElementById('f-' + k);
+    if (el) siteData[k] = el.value;
+  });
+  persistJSON('site', siteData, 'save-status-about');
+}
+
+/* ══════════════════════════════════════
+   GALLERY
+══════════════════════════════════════ */
+function renderGallery() {
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+  (galleryData.images || []).forEach((img, i) => {
+    const card = document.createElement('div');
+    card.className = 'gallery-card';
+    card.innerHTML = `
+      <img src="../${img.src}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22130%22><rect fill=%22%23eee%22 width=%22180%22 height=%22130%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23aaa%22>תמונה</text></svg>'" />
+      <button class="gallery-card-del" onclick="deleteImage(${i})" title="מחק">✕</button>
+      <div class="gallery-card-body">
+        <div class="gallery-lang">עברית</div>
+        <input value="${img.caption_he||''}" oninput="galleryData.images[${i}].caption_he=this.value" placeholder="כיתוב בעברית" />
+        <div class="gallery-lang" style="margin-top:6px">English</div>
+        <input value="${img.caption_en||''}" oninput="galleryData.images[${i}].caption_en=this.value" placeholder="Caption in English" />
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+function deleteImage(i) {
+  if (!confirm('למחוק תמונה זו?')) return;
+  galleryData.images.splice(i, 1);
+  renderGallery();
+  showToast('תמונה הוסרה', 'success');
+}
+function handleUpload(files) {
+  Array.from(files).forEach(file => {
+    if (file.size > 5 * 1024 * 1024) { showToast('קובץ גדול מדי (מקסימום 5MB)', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Store as data URL locally (will be replaced by real path on deploy)
+      galleryData.images.push({
+        src: 'images/' + file.name,
+        caption_he: file.name.replace(/\.[^.]+$/,''),
+        caption_en: file.name.replace(/\.[^.]+$/,''),
+        _dataUrl: reader.result,
+        _newFile: true
+      });
+      renderGallery();
+      showToast('תמונה נוספה – שמור שינויים', 'success');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag'); handleUpload(e.dataTransfer.files); });
+
+function saveGallery() {
+  persistJSON('gallery', galleryData, 'save-status-gallery');
+}
+
+/* ══════════════════════════════════════
+   REVIEWS
+══════════════════════════════════════ */
+function renderReviews() {
+  const list = document.getElementById('reviewsList');
+  list.innerHTML = '';
+  (reviewsData.reviews || []).forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-admin card';
+    div.innerHTML = `
+      <div class="review-admin-header">
+        <span class="review-num">המלצה #${i+1}</span>
+        <button class="btn btn-danger" onclick="deleteReview(${i})">🗑 מחק</button>
+      </div>
+      <div class="field">
+        <label>שם הממליץ</label>
+        <input value="${r.author||''}" oninput="reviewsData.reviews[${i}].author=this.value" placeholder="שם המשפחה" />
+      </div>
+      <div class="field">
+        <label>דירוג</label>
+        <div class="stars-row">${[1,2,3,4,5].map(s=>`<button class="star-btn" onclick="setStars(${i},${s})">${s<=(r.stars||5)?'⭐':'☆'}</button>`).join('')}</div>
+      </div>
+      <div class="field">
+        <label>טקסט בעברית</label>
+        <textarea oninput="reviewsData.reviews[${i}].text_he=this.value">${r.text_he||''}</textarea>
+      </div>
+      <div class="field">
+        <label>Text in English</label>
+        <textarea oninput="reviewsData.reviews[${i}].text_en=this.value">${r.text_en||''}</textarea>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+function setStars(i, stars) {
+  reviewsData.reviews[i].stars = stars;
+  renderReviews();
+}
+function addReview() {
+  reviewsData.reviews.push({ text_he:'', text_en:'', author:'', stars:5 });
+  renderReviews();
+}
+function deleteReview(i) {
+  if (!confirm('למחוק המלצה זו?')) return;
+  reviewsData.reviews.splice(i,1);
+  renderReviews();
+}
+function saveReviews() {
+  persistJSON('reviews', reviewsData, 'save-status-reviews');
+}
+
+/* ══════════════════════════════════════
+   PERSIST (save to JSON via download)
+══════════════════════════════════════ */
+function persistJSON(name, data, statusId) {
+  // Download the JSON file for manual placement, and save to localStorage as cache
+  const json = JSON.stringify(data, null, 2);
+  localStorage.setItem('rommuta_' + name, json);
+
+  // Trigger download of updated JSON file
+  const blob = new Blob([json], {type: 'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = name + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  setStatus(statusId, 'נשמר ✓');
+  showToast('הקובץ ' + name + '.json הורד – העלה אותו ל-Netlify', 'success');
+  updateDashboard();
+}
+
+function setStatus(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'save-status ' + (msg.includes('✓') ? 'saved' : '');
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+let toastTimer;
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = '', 3500);
+}
+
+// Load on entry if already logged in
+if (sessionStorage.getItem('rommuta-admin')) loadAll();
+</script>
+</body>
+</html>

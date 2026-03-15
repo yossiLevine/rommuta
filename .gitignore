@@ -1,0 +1,10 @@
+node_modules/
+.claude/
+*.png.png
+images/*.jpeg
+images/*.jpg.jpg
+images/README.txt
+optimize.js
+package.json
+package-lock.json
+server.js

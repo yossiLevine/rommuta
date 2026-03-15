@@ -1,0 +1,10 @@
+{
+  "images": [
+    { "src": "images/dining.jpg",   "caption_he": "חדר האוכל",    "caption_en": "Dining Room" },
+    { "src": "images/living.jpg",   "caption_he": "סלון",          "caption_en": "Living Room" },
+    { "src": "images/bedroom.jpg",  "caption_he": "חדר שינה",      "caption_en": "Bedroom" },
+    { "src": "images/lounge.jpg",   "caption_he": "אזור ישיבה",    "caption_en": "Lounge Area" },
+    { "src": "images/lounge2.jpg",  "caption_he": "אזור ישיבה 2",  "caption_en": "Lounge Area 2" },
+    { "src": "images/panorama.jpg", "caption_he": "נוף פנורמי",    "caption_en": "Panoramic View" }
+  ]
+}
